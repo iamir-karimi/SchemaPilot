@@ -1,0 +1,18 @@
+{
+  "name": "schemapilot/schemapilot-wp",
+  "description": "AI-assisted JSON-LD schema builder for WordPress",
+  "type": "wordpress-plugin",
+  "license": "GPL-2.0-or-later",
+  "authors": [
+    {
+      "name": "iamir-karimi"
+    }
+  ],
+  "minimum-stability": "stable",
+  "require": {},
+  "autoload": {
+    "psr-4": {
+      "SchemaPilot\\": "includes/"
+    }
+  }
+}
