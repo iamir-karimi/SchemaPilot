@@ -36,7 +36,7 @@ public function render(): void {
 
 		echo '<table class="widefat striped schemapilot-table" id="schemapilot-suggestions-table">';
 		echo '<thead><tr>';
-		echo '<th>' . esc_html__( 'Title' class="th-schemapilot", 'schemapilot' ) . '</th>';
+		echo '<th>' . esc_html__( 'Title', 'schemapilot' ) . '</th>';
 		echo '<th>' . esc_html__( 'Post Type', 'schemapilot' ) . '</th>';
 		echo '<th>' . esc_html__( 'Suggested Schema', 'schemapilot' ) . '</th>';
 		echo '<th>' . esc_html__( 'Status', 'schemapilot' ) . '</th>';

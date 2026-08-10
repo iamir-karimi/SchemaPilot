@@ -18,6 +18,24 @@ class TemplateLibrary {
 			'web_page'       => $this->web_page(),
 		);
 
+		foreach ( ( new TemplateRepository() )->all() as $key => $template ) {
+			if ( ! is_array( $template ) || empty( $template['jsonld'] ) ) {
+				continue;
+			}
+
+			$template['builtin'] = false;
+			$templates[ $key ]   = $template;
+		}
+
+		foreach ( $templates as $key => $template ) {
+			if ( ! isset( $templates[ $key ]['builtin'] ) ) {
+				$templates[ $key ]['builtin'] = true;
+			}
+			if ( ! isset( $templates[ $key ]['custom_variables'] ) ) {
+				$templates[ $key ]['custom_variables'] = array();
+			}
+		}
+
 		return apply_filters( 'schemapilot_schema_templates', $templates );
 	}
 

@@ -8,8 +8,6 @@ use SchemaPilot\Storage\Options;
 
 class JsonLdInjector {
 
-	private const META_KEY = '_schemapilot_jsonld';
-
 	public function render(): void {
 		if ( ! is_singular() ) {
 			return;
@@ -27,29 +25,44 @@ class JsonLdInjector {
 			return;
 		}
 
-		$jsonld = get_post_meta( $post_id, self::META_KEY, true );
+		$repository = new SchemaRepository();
+		$schemas    = $repository->get_enabled_schemas( $post_id );
 
-		if ( empty( $jsonld ) && ! empty( $options['enable_auto_schema'] ) ) {
-			$schema = ( new SchemaGenerator() )->generate_for_post( $post_id );
+		if (
+			empty( $schemas ) &&
+			! empty( $options['enable_auto_schema'] )
+		) {
+			$generated_schema = ( new SchemaGenerator() )
+				->generate_for_post( $post_id );
 
-			$jsonld = wp_json_encode(
-				$schema,
-				JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
-			);
+			if ( ! empty( $generated_schema ) ) {
+				$schemas[] = $generated_schema;
+			}
 		}
 
-		if ( empty( $jsonld ) ) {
+		if ( empty( $schemas ) ) {
 			return;
 		}
 
-		$data = json_decode( $jsonld, true );
+		$graph = ( new SchemaGraphBuilder() )->build( $schemas );
 
-		if ( empty( $data ) || ! is_array( $data ) ) {
+		if ( empty( $graph ) ) {
+			return;
+		}
+
+		$graph = apply_filters(
+			'schemapilot_schema_graph',
+			$graph,
+			$post_id,
+			$schemas
+		);
+
+		if ( empty( $graph ) || ! is_array( $graph ) ) {
 			return;
 		}
 
 		$output = wp_json_encode(
-			$data,
+			$graph,
 			JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
 		);
 
@@ -57,10 +70,20 @@ class JsonLdInjector {
 			return;
 		}
 
-		$output = apply_filters( 'schemapilot_final_jsonld', $output, $post_id );
+		$output = apply_filters(
+			'schemapilot_final_jsonld',
+			$output,
+			$post_id
+		);
+
+		if ( empty( $output ) ) {
+			return;
+		}
 
 		echo "\n<!-- SchemaPilot JSON-LD -->\n";
-		echo '<script type="application/ld+json">' . $output . '</script>';
+		echo '<script type="application/ld+json">';
+		echo $output; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo '</script>';
 		echo "\n<!-- /SchemaPilot JSON-LD -->\n";
 	}
 }
